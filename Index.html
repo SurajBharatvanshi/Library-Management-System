@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="Styles.css">
+
+</head>
+
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <!-- <div class="login-logo">📚</div> -->
+                <h1 class="login-title">Library Hub</h1>
+                <p class="login-subtitle">Advanced Library Management System</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <div class="form-group">
+                    <label>Login As</label>
+                    <select id="userType">
+                        <option value="member">Member</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe" checked>
+                    <label for="rememberMe" style="margin: 0;">Remember me</label>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="performLogin()">Sign In</button>
+                <p style="text-align: center; margin-top: 15px; color: var(--text-light); font-size: 14px;">
+                    Don't have an account? <a href="#" onclick="switchAuthTab('register'); return false;"
+                        style="color: var(--primary); font-weight: 600;">Create one</a>
+                </p>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="regPhone" placeholder="9876543210">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Min 6 characters">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="regConfirm" placeholder="Confirm password">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="performRegister()">Create Account</button>
+                <p style="text-align: center; margin-top: 15px; color: var(--text-light); font-size: 14px;">
+                    Already have an account? <a href="#" onclick="switchAuthTab('login'); return false;"
+                        style="color: var(--primary); font-weight: 600;">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" style="display: none; flex: 1; display: flex; flex-direction: column;">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <a href="#" class="logo-section">
+                <div class="logo-icon">📚</div>
+                <div>Library Hub</div>
+            </a>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <button class="nav-link active" data-tab="dashboard" onclick="switchNav(event)">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="books" onclick="switchNav(event)">
+                        <span class="nav-icon">📖</span> Browse Books
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="myborrow" onclick="switchNav(event)">
+                        <span class="nav-icon">📤</span> My Borrows
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="return" onclick="switchNav(event)">
+                        <span class="nav-icon">↩️</span> Return Books
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="bookstore" onclick="switchNav(event)">
+                        <span class="nav-icon">🛍️</span> Book Store
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="fines" onclick="switchNav(event)">
+                        <span class="nav-icon">💰</span> Fines & Charges
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="payment" onclick="switchNav(event)">
+                        <span class="nav-icon">💳</span> Payment
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="study-tables" onclick="switchNav(event)">
+                        <span class="nav-icon">🪑</span> Study Tables
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="history" onclick="switchNav(event)">
+                        <span class="nav-icon">📋</span> My History
+                    </button>
+                </li>
+                <li class="nav-item" id="adminNavItem" style="display: none;">
+                    <button class="nav-link" data-tab="admin" onclick="switchNav(event)">
+                        <span class="nav-icon">⚙️</span> Admin Panel
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="container-main">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search books..." id="globalSearch">
+                        <span style="color: var(--text-light);">🔍</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile" id="userProfile">
+                        <div class="user-avatar" id="userAvatarIcon">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="userName">User</div>
+                            <div class="user-role" id="userRole">Member</div>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="performLogout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Dashboard</h1>
+                            <p class="page-subtitle">Welcome back! Here's your library overview</p>
+                        </div>
+                    </div>
+                    <div class="stats-grid" id="statsGrid"></div>
+                    <h2 style="margin-top: 40px; margin-bottom: 20px;">Recent Activity</h2>
+                    <div class="table-container">
+                        <table id="recentActivityTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Activity</th>
+                                    <th>Book Title</th>
+                                    <th>Amount/Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Browse Books Tab -->
+                <div id="books" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Browse Books</h1>
+                            <p class="page-subtitle">Discover and borrow books from our collection</p>
+                        </div>
+                    </div>
+                    <div class="search-filter-bar">
+                        <input type="text" placeholder="Search by title, author..." id="bookSearch"
+                            onkeyup="filterBooks()">
+                        <select id="genreFilter" onchange="filterBooks()">
+                            <option value="">All Genres</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non Fiction">Non Fiction</option>
+                            <option value="Classics">Classics</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Dystopian">Dystopian</option>
+                            <option value="Historical">Historical</option>
+                        </select>
+                    </div>
+                    <div class="cards-grid" id="booksGrid"></div>
+                </div>
+
+                <!-- My Borrows Tab -->
+                <div id="myborrow" class="tab-content">
+                    <div class="page-header">
+                        <h1 class="page-title">My Borrowed Books</h1>
+                    </div>
+                    <div class="table-container">
+                        <table id="myBorrowsTable">
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Borrow Date</th>
+                                    <th>Due Date</th>
+                                    <th>Days Left</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Return Books Tab -->
+                <div id="return" class="tab-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Return Books</h1>
+                    </div>
+                    <div class="table-container">
+                        <table id="returnBooksTable">
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Due Date</th>
+                                    <th>Days Late</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Book Store Tab -->
+                <div id="bookstore" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Book Store</h1>
+                            <p class="page-subtitle">Purchase books online</p>
+                        </div>
+                    </div>
+                    <div class="search-filter-bar">
+                        <input type="text" placeholder="Search books..." id="storeSearch" onkeyup="filterStoreBooks()">
+                    </div>
+                    <div class="cards-grid" id="storeGrid"></div>
+                </div>
+
+                <!-- Fines & Charges Tab -->
+                <div id="fines" class="tab-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Fines & Charges</h1>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Fines Due</div>
+                            <div class="stat-value" id="totalFinesDue">₹0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Fines Paid</div>
+                            <div class="stat-value" id="finesPaid">₹0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Outstanding</div>
+                            <div class="stat-value" id="outstandingFines">₹0</div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="finesTable">
+                            <thead>
+                                <tr>
+                                    <th>Fine ID</th>
+                                    <th>Reason</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payment Tab -->
+                <div id="payment" class="tab-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Payment Gateway</h1>
+                    </div>
+                    <div style="max-width: 500px;">
+                        <div class="card">
+                            <h3 style="margin-bottom: 20px;">Payment Summary</h3>
+                            <div
+                                style="padding: 20px; background: var(--light); border-radius: 8px; margin-bottom: 20px;">
+                                <div
+                                    style="display: flex; justify-content: space-between; margin: 10px 0; font-size: 14px;">
+                                    <span>Late Fines:</span>
+                                    <span id="payLateFines">₹0</span>
+                                </div>
+                                <div
+                                    style="display: flex; justify-content: space-between; margin: 10px 0; font-size: 14px;">
+                                    <span>Book Purchases:</span>
+                                    <span id="payBookstoreCost">₹0</span>
+                                </div>
+                                <div
+                                    style="display: flex; justify-content: space-between; margin: 10px 0; font-size: 16px; font-weight: 700; border-top: 2px solid var(--border); padding-top: 10px;">
+                                    <span>Total Amount:</span>
+                                    <span id="payTotalAmount" style="color: var(--primary);">₹0</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Payment Method</label>
+                                <select id="paymentMethod" onchange="updatePaymentUI()">
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="netbanking">Net Banking</option>
+                                    <option value="wallet">Digital Wallet</option>
+                                </select>
+                            </div>
+
+                            <div id="cardPayment" class="form-group">
+                                <label>Card Number</label>
+                                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                                <div class="form-row" style="margin-top: 15px;">
+                                    <div>
+                                        <label>Expiry (MM/YY)</label>
+                                        <input type="text" placeholder="12/25" maxlength="5">
+                                    </div>
+                                    <div>
+                                        <label>CVV</label>
+                                        <input type="text" placeholder="123" maxlength="3">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="upiPayment" class="form-group" style="display: none;">
+                                <label>UPI ID</label>
+                                <input type="text" placeholder="yourname@upi">
+                            </div>
+
+                            <button class="btn-pay" onclick="processPayment()">Pay Now</button>
+                            <div class="secure-text">
+                              <span class="secure-dot"></span>
+                               256-bit encrypted payment · Do not refresh this page during transaction
+                           </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Tables Tab -->
+                <div id="study-tables" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Study Tables</h1>
+                            <p class="page-subtitle">Book study tables for focused learning (₹50/hour)</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="refreshStudyTables()">🔄 Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Available Tables</div>
+                            <div class="stat-value" id="availableTables">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Occupied Tables</div>
+                            <div class="stat-value" id="occupiedTables">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Your Bookings</div>
+                            <div class="stat-value" id="userTableBookings">0</div>
+                        </div>
+                    </div>
+
+                    <div class="search-filter-bar">
+                        <input type="text" placeholder="Search tables..." id="tableSearch"
+                            onkeyup="filterStudyTables()">
+                        <select id="tableDuration" onchange="updateTableBookingCost()">
+                            <option value="1">1 Hour (₹50)</option>
+                            <option value="2">2 Hours (₹100)</option>
+                            <option value="4">4 Hours (₹180)</option>
+                        </select>
+                        <div style="font-weight: 600; color: var(--primary); font-size: 16px;">
+                            Booking Cost: <span id="tableBookingCost">₹50</span>
+                        </div>
+                    </div>
+
+                    <div class="cards-grid" id="studyTablesGrid"></div>
+
+                    <div id="tableModal" class="modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title" id="tableModalTitle">Book Study Table</h2>
+                                <button class="close-btn" onclick="closeTableModal()">×</button>
+                            </div>
+                            <div id="tableModalBody"></div>
+                            <button class="btn btn-success btn-block" onclick="confirmTableBooking()"
+                                id="confirmTableBookingBtn">Book Now (₹50)</button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- History Tab -->
+                <div id="history" class="tab-content">
+                    <div class="page-header">
+                        <h1 class="page-title">My History</h1>
+                    </div>
+                    <h3 style="margin: 20px 0;">Borrow History</h3>
+                    <div class="table-container">
+                        <table id="historyBorrowTable">
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Borrowed</th>
+                                    <th>Returned</th>
+                                    <th>Fine Paid</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="margin: 40px 0 20px;">Purchase History</h3>
+                    <div class="table-container">
+                        <table id="historyPurchaseTable">
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Price</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Admin Panel Tab -->
+                <div id="admin" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Admin Dashboard</h1>
+                            <p class="page-subtitle">Complete library management and analytics</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="showAddBookModal()">➕ Add Book</button>
+                            <button class="btn btn-primary btn-sm" onclick="showAddMemberModal()">➕ Add Member</button>
+                            <button class="btn btn-secondary btn-sm" onclick="generateReport()">📊 Report</button>
+                        </div>
+                    </div>
+
+                    <h2 style="margin: 30px 0 20px;">Members Overview</h2>
+                    <div class="table-container">
+                        <table id="adminMembersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Books Borrowed</th>
+                                    <th>Total Fines</th>
+                                    <th>Last Activity</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <h2 style="margin: 40px 0 20px;">Books Inventory</h2>
+                    <div class="table-container">
+                        <table id="adminBooksTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Borrow Count</th>
+                                    <th>Status</th>
+                                    <th>Currently With</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <h2 style="margin: 40px 0 20px;">Study Tables Management</h2>
+                    <div class="table-container">
+                        <table id="adminTablesTable">
+                            <thead>
+                                <tr>
+                                    <th>Table ID</th>
+                                    <th>Status</th>
+                                    <th>Current User</th>
+                                    <th>Booked Until</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <h2 style="margin: 40px 0 20px;">Transactions & Fines</h2>
+                    <div class="table-container">
+                        <table id="adminTransactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Type</th>
+                                    <th>Book/Amount</th>
+                                    <th>Date</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>About LibraryHub</h3>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.6;">
+                            A modern, comprehensive library management system designed to streamline book lending,
+                            inventory management, and member services.
+                        </p>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="#">Browse Books</a></li>
+                            <li><a href="#">My Account</a></li>
+                            <li><a href="#">Fines</a></li>
+                            <li><a href="#">History</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Support</h3>
+                        <ul>
+                            <li><a href="#">Help Center</a></li>
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="#">Report Issue</a></li>
+                            <li><a href="#">FAQs</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Contact Info</h3>
+                        <ul>
+                            <li>📞 +91-9876543210</li>
+                            <li>📧 support@libraryhub.com</li>
+                            <li>🏢 Mig21 Library Street, Sector B Sonagiri</li>
+                            <li>📍 Bhel, Bhopal, Madhya Pradesh 462022</li>
+                        </ul>
+                        <div class="social-links">
+                            <a href="#">f</a>
+                            <a href="#">𝕏</a>
+                            <a href="#">In</a>
+                            <a href="#">IG</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2025 LibraryHub. All Rights Reserved by Suraj Bharatvanshi. | <a href="#"
+                            style="color: var(--primary-light);">Privacy Policy</a> | <a href="#"
+                            style="color: var(--primary-light);">Terms of Service</a></p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="borrowModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Borrow Book</h2>
+                <button class="close-btn" onclick="closeBorrowModal()">×</button>
+            </div>
+            <div id="borrowModalBody"></div>
+            <div style="margin-top: 20px;">
+                <label>Duration</label>
+                <select id="borrowDuration" style="margin-bottom: 20px;">
+                    <option value="14">14 Days</option>
+                    <option value="30">30 Days (Recommended)</option>
+                    <option value="45">45 Days</option>
+                </select>
+                <button class="btn btn-success btn-block" onclick="confirmBorrow()">Confirm Borrow</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="returnModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Return Book</h2>
+                <button class="close-btn" onclick="closeReturnModal()">×</button>
+            </div>
+            <div id="returnModalBody"></div>
+            <div style="margin-top: 20px;">
+                <label>Condition</label>
+                <select id="bookCondition" style="margin-bottom: 20px;">
+                    <option value="good">Good Condition</option>
+                    <option value="damaged">Damaged (₹100 fee)</option>
+                </select>
+                <button class="btn btn-success btn-block" onclick="confirmReturn()">Confirm Return</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Book</h2>
+                <button class="close-btn" onclick="closeAddBookModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Book ID</label>
+                <input type="text" id="newBookId" placeholder="B011">
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="newBookTitle" placeholder="Book title">
+            </div>
+            <div class="form-group">
+                <label>Author</label>
+                <input type="text" id="newBookAuthor" placeholder="Author name">
+            </div>
+            <div class="form-row">
+                <div>
+                    <label>Genre</label>
+                    <input type="text" id="newBookGenre" placeholder="Fiction">
+                </div>
+                <div>
+                    <label>Price (₹)</label>
+                    <input type="number" id="newBookPrice" placeholder="250">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Image URL (optional)</label>
+                <input type="text" id="newBookImage" placeholder="https://example.com/image.jpg">
+            </div>
+            <button class="btn btn-success btn-block" onclick="addNewBook()">Add Book</button>
+        </div>
+    </div>
+
+    <div id="addMemberModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Member</h2>
+                <button class="close-btn" onclick="closeAddMemberModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="newMemberName" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="newMemberEmail" placeholder="john@example.com">
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="newMemberPhone" placeholder="9876543210">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="newMemberPassword" placeholder="Min 6 characters">
+            </div>
+            <button class="btn btn-success btn-block" onclick="addNewMember()">Create Member</button>
+        </div>
+    </div>
+
+    <div id="memberDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Member Details</h2>
+                <button class="close-btn" onclick="closeMemberDetailsModal()">×</button>
+            </div>
+            <div id="memberDetailsBody" style="max-height: 500px; overflow-y: auto;"></div>
+        </div>
+    </div>
+    <script src="Script.js"></script>
+</body>
+
+</html>
